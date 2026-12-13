@@ -77,9 +77,9 @@ st.sidebar.subheader("Disciplina")
 
 st.sidebar.write("Python para Data Science")
 
-st.sidebar.write("Professor: Daniel Vieira")
+st.sidebar.write("Aluno: Rafael Araujo Abreu")
 
-st.sidebar.write("Data: 05/12/2026")
+st.sidebar.write("Data: 12/12/2026")
 
 st.sidebar.divider()
 
@@ -99,12 +99,12 @@ st.sidebar.markdown("""
 
 st.title("S&M Business Analytics")
 
-st.subheader("Dashboard de análise de vendas industriais")
+st.subheader("Dashboard de análise de máquinas industriais")
 
 st.markdown("""
 Esta aplicação tem como objetivo realizar a análise de dados
-de vendas industriais, utilizando técnicas de visualização
-de dados e aprendizado de máquina com o algoritmo K-Means.
+operacionais de máquinas industriais, utilizando técnicas de
+visualização de dados e aprendizado de máquina com o algoritmo K-Means.
 """)
 
 # =====================================
@@ -116,7 +116,7 @@ st.sidebar.divider()
 st.sidebar.subheader("Configurações da análise")
 
 arquivo = st.sidebar.file_uploader(
-    "Selecione a base de vendas",
+    "Selecione a base de dados",
     type=["csv", "json"]
 )
 
@@ -211,18 +211,6 @@ if arquivo is not None:
 
     st.sidebar.divider()
 
-
-    # =====================================
-    # FILTROS NA BARRA LATERAL
-    # =====================================
-
-    # mes = st.sidebar.selectbox(
-    #     "Selecione o mês",
-    #     sorted(df["mes"].unique())
-    # )
-
-    # Limitar a quantidade de clusters
-
     X = df[["producao_unidades",
             "vibracao_mm_s",
             "corrente_a",
@@ -254,7 +242,7 @@ if arquivo is not None:
     col1, col2, col3, col4, col5, col6 = st.columns(6)
 
     defeituosas = df[df["status"] == "Defeituosa"]["maquina"].nunique()
-    nao_defeituosas = df[df["status"] == "Não defeituosa"]["maquina"].nunique()
+
 
     col1.metric(
         "Quantidade total de máquinas",
@@ -286,79 +274,6 @@ if arquivo is not None:
             df["temperatura_c"].mean()
     )
 
-
-
-    # =====================================
-    # ANÁLISE DE VENDAS
-    # =====================================
-
-
-    # vendas = df_mes.groupby(
-    #     "produto",
-    #     as_index=False
-    # )["unidades_vendidas"].sum()
-
-    # fig_barras = px.bar(
-    #     vendas,
-    #     x="produto",
-    #     y="unidades_vendidas",
-    #     color="produto",
-    #     text_auto=True,
-    #     color_discrete_sequence=cores,
-    #     template="plotly_white",
-    #     title=f"Quantidade vendida por produto - {mes}"
-    # )
-
-    # fig_barras.update_layout(
-    #     paper_bgcolor="#FFFFFF",
-    #     plot_bgcolor="#FFFFFF",
-    #     font_color="#31333F"
-    # )
-
-    # # =====================================
-    # # GRÁFICO DE SETORES
-    # # =====================================
-
-    # faturamento = df_mes.groupby(
-    #     "produto",
-    #     as_index=False
-    # )["faturamento_rs"].sum()
-
-    # fig_setor = px.pie(
-    #     faturamento,
-    #     names="produto",
-    #     values="faturamento_rs",
-    #     color="produto",
-    #     color_discrete_sequence=cores,
-    #     template="plotly_white",
-    #     title=f"Participação no faturamento - {mes}"
-    # )
-
-    # fig_setor.update_traces(
-    #     textinfo="label+percent"
-    # )
-
-    # fig_setor.update_layout(
-    #     paper_bgcolor="#FFFFFF",
-    #     plot_bgcolor="#FFFFFF",
-    #     font_color="#31333F"
-    # )
-
-    # # Exibir gráficos lado a lado
-
-    # col1, col2 = st.columns(2)
-
-    # col1.plotly_chart(
-    #     fig_barras,
-    #     theme=None
-    # )
-
-    # col2.plotly_chart(
-    #     fig_setor,
-    #     theme=None
-    # )
-
-    
     # =====================================
     # MACHINE LEARNING - K-MEANS
     # =====================================
@@ -466,20 +381,29 @@ if arquivo is not None:
     # =====================================
 
     fig = px.scatter(
-        df,
-        x="vibracao_mm_s",
-        y="corrente_a",
-        color="cluster",
-        hover_data=["vibracao_mm_s", "corrente_a"],
-        color_discrete_sequence=cores,
-        template="plotly_white",
-        title=f"Agrupamento vibração e corrente - K = {k}"
+    df,
+    x="vibracao_mm_s",
+    y="corrente_a",
+    color="cluster",
+    hover_data=["maquina", "status", "cluster"],
+    color_discrete_sequence=cores,
+    template="plotly_white",
+    title=f"Agrupamento vibração e corrente - K = {k}",
+    labels={
+        "vibracao_mm_s": "Vibração (mm/s)",
+        "corrente_a": "Corrente (A)",
+        "cluster": "Cluster"
+        }
     )
 
     fig.update_layout(
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
         font_color="#31333F"
+    )
+
+    fig.update_traces(
+        marker=dict(size=8, opacity=0.7)
     )
 
     # Exibir gráficos lado a lado
@@ -500,26 +424,30 @@ if arquivo is not None:
     
     st.subheader("Dashboard")
 
-# Distribuição das máquinas por status - Pizza 1
-
-    lista_status = [defeituosas, nao_defeituosas]
+    # Distribuição das máquinas por status - Pizza 1
 
     status = df.groupby(
-        "maquina",
+        "status",
         as_index=False
-    )["status"].sum()
+    )["maquina"].nunique()
+
+    status.rename(
+        columns={"maquina": "quantidade_maquinas"},
+        inplace=True
+    )
 
     fig_status_pizza = px.pie(
         status,
-        names="maquina",
-        values=lista_status,
+        names="status",
+        values="quantidade_maquinas",
+        color="status",
         color_discrete_sequence=cores,
         template="plotly_white",
-        title=f"Distribuição das máquinas por status"
+        title="Distribuição das máquinas por status"
     )
 
     fig_status_pizza.update_traces(
-        textinfo="label+percent"
+        textinfo="label+percent+value"
     )
 
     fig_status_pizza.update_layout(
@@ -528,7 +456,7 @@ if arquivo is not None:
         font_color="#31333F"
     )
 
-# Produção total por turno - Barras 2
+    # Produção total por turno - Barras 2
 
     Prod_por_turno_barras = df.groupby(
         "turno",
@@ -539,29 +467,49 @@ if arquivo is not None:
         Prod_por_turno_barras,
         x="turno",
         y="producao_unidades",
-        color_discrete_sequence=cores,
+        text_auto=True,
+        color_discrete_sequence=["#0068C9"],
         template="plotly_white",
-        title=f"Produção por turno"
+        title="Produção total por turno",
+        labels={
+            "turno": "Turno",
+            "producao_unidades": "Produção (unidades)"
+        }
     )
 
     fig_barras1.update_layout(
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        font_color="#31333F"
+        font_color="#31333F",
+        showlegend=False
     )
 
-# Quantidade de máquinas por turno e status - Barras agrupadas 3
+    fig_barras1.update_traces(
+        textposition="outside"
+    )
+
+    # Quantidade de máquinas por turno e status - Barras agrupadas 3
 
     Qtd_maq_por_turno_status = df.groupby(
-        ["turno", "status"],as_index=False)["maquina"].count()
+        ["turno", "status"],
+        as_index=False
+    )["maquina"].nunique()
 
     fig_barras2 = px.bar(
         Qtd_maq_por_turno_status,
         x="turno",
         y="maquina",
+        color="status",
+        barmode="group",
+        text_auto=True,
         color_discrete_sequence=cores,
         template="plotly_white",
-        title=f"Quantidade de máquinas por turno e status"
+        title="Quantidade de máquinas por turno e status",
+        labels={
+            "turno": "Turno",
+            "maquina": "Quantidade de máquinas",
+            "status": "Status"
+        }
     )
 
     fig_barras2.update_layout(
@@ -570,18 +518,27 @@ if arquivo is not None:
         font_color="#31333F"
     )
 
-# Relação entre vibração e temperatura, diferenciando as máquinas por status - Dispersão 4
+    fig_barras2.update_traces(
+        textposition="outside"
+    )
 
-    Relacao_vibracao_temperatura = df.groupby(
-        ["vibracao_mm_s", "temperatura_c", "status"], as_index=False)["maquina"].count()
+    # Relação entre vibração e temperatura por status - Dispersão 4
 
     fig_dispersao = px.scatter(
-        Relacao_vibracao_temperatura,
+        df,
         x="vibracao_mm_s",
         y="temperatura_c",
+        color="status",
+        hover_data=["maquina", "status"],
         color_discrete_sequence=cores,
         template="plotly_white",
-        title=f"Relação entre vibração e temperatura por status"
+        title="Relação entre vibração e temperatura por status",
+        labels={
+            "vibracao_mm_s": "Vibração (mm/s)",
+            "temperatura_c": "Temperatura (°C)",
+            "status": "Status",
+            "maquina": "Máquina"
+        }
     )
 
     fig_dispersao.update_layout(
@@ -590,18 +547,31 @@ if arquivo is not None:
         font_color="#31333F"
     )
 
-# Relação entre vibração e temperatura, diferenciando as máquinas por cluster - Dispersão 5
+    fig_dispersao.update_traces(
+        marker=dict(
+            size=8,
+            opacity=0.7
+        )
+    )
 
-    Relacao_vibracao_temperatura_cluster = df.groupby(
-        ["vibracao_mm_s", "temperatura_c", "cluster"], as_index=False)["maquina"].count()
+    # Relação entre vibração e temperatura por cluster - Dispersão 5
 
     fig_dispersao_cluster = px.scatter(
-        Relacao_vibracao_temperatura_cluster,
+        df,
         x="vibracao_mm_s",
-        y="cluster",
+        y="temperatura_c",
+        color="cluster",
+        hover_data=["maquina", "status", "cluster"],
         color_discrete_sequence=cores,
         template="plotly_white",
-        title=f"Relação entre vibração e temperatura por cluster"
+        title="Relação entre vibração e temperatura por cluster",
+        labels={
+            "vibracao_mm_s": "Vibração (mm/s)",
+            "temperatura_c": "Temperatura (°C)",
+            "cluster": "Cluster",
+            "maquina": "Máquina",
+            "status": "Status"
+        }
     )
 
     fig_dispersao_cluster.update_layout(
@@ -610,25 +580,57 @@ if arquivo is not None:
         font_color="#31333F"
     )
 
-# Quantidade de máquinas defeituosas e não defeituosas por cluster - Barras agrupadas 6
+    fig_dispersao_cluster.update_traces(
+        marker=dict(
+            size=8,
+            opacity=0.7
+        )
+    )
 
-    quantidade_mauinas_por_cluster = df.groupby(
-        ["cluster", "status"], as_index=False)["maquina"].count()
+    # Quantidade de máquinas por cluster e status
+
+    quantidade_maquinas_por_cluster = df.groupby(
+        ["cluster", "status"],
+        as_index=False
+    ).agg(
+        quantidade_maquinas=("maquina", "nunique")
+    )
 
     fig_barras3 = px.bar(
-        quantidade_mauinas_por_cluster,
+        quantidade_maquinas_por_cluster,
         x="cluster",
-        y="maquina",
-        color_discrete_sequence=cores,
+        y="quantidade_maquinas",
+        color="status",
+        barmode="group",
+        text_auto=True,
+        color_discrete_map={
+            "Defeituosa": "#FF4B4B",
+            "Não defeituosa": "#29B09D"
+        },
         template="plotly_white",
-        title=f"Quantidade de máquinas por cluster e status"
+        title="Quantidade de máquinas por cluster e status",
+        labels={
+            "cluster": "Cluster",
+            "quantidade_maquinas": "Quantidade de máquinas",
+            "status": "Status da máquina"
+        }
     )
 
     fig_barras3.update_layout(
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        font_color="#31333F"
+        font_color="#31333F",
+        xaxis_title="Cluster",
+        yaxis_title="Quantidade de máquinas",
+        legend_title="Status"
     )
+
+    fig_barras3.update_traces(
+        textposition="outside"
+    )
+
+
+    fig_barras3.update_traces(textposition="outside")
 
     col1, col2, col3, = st.columns(3)
 
@@ -671,6 +673,40 @@ if arquivo is not None:
     )
 
     # =====================================
+    # MÉDIAS DAS CARACTERÍSTICAS POR CLUSTER
+    # =====================================
+
+    st.divider()
+
+    st.subheader("Características operacionais por cluster")
+
+    media_clusters = df.groupby("cluster")[
+        [
+            "producao_unidades",
+            "vibracao_mm_s",
+            "corrente_a",
+            "temperatura_c"
+        ]
+    ].mean().round(2).reset_index()
+
+    media_clusters.rename(
+        columns={
+            "cluster": "Cluster",
+            "producao_unidades": "Produção média",
+            "vibracao_mm_s": "Vibração média (mm/s)",
+            "corrente_a": "Corrente média (A)",
+            "temperatura_c": "Temperatura média (°C)"
+        },
+        inplace=True
+    )
+
+    st.dataframe(
+        media_clusters,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # =====================================
     # EXIBIR BASE DE DADOS
     # =====================================
 
@@ -701,6 +737,7 @@ else:
         "Selecione uma base de vendas CSV ou JSON "
         "na barra lateral para iniciar a análise."
     )
+
 
 # =====================================
 # RODAPÉ
